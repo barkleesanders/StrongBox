@@ -1,7 +1,7 @@
 # Strong Box
 ## Software checks
 
-Create a fresh virtual environment with Python 3.10 or 3.12:
+Create a fresh virtual environment with Python 3.11 or 3.12:
 
 ```sh
 python3 -m venv .venv
