@@ -16,7 +16,7 @@ configobj==5.0.9
 
 # Required for secure communications and encryption operations
 cryptography==50.0.2
-docutils==0.20.1
+docutils==0.23.1
 exceptiongroup==1.2.2
 fastapi==0.158.2
 frozenlist==1.5.0
