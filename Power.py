@@ -19,11 +19,6 @@ import csv
 
 
 ## 3rd Party Libraries
-# Sense Flex Power Measurement Sensor from https://sense.com/buy
-# Unofficial API for the Sense Energy Monitor
-# https://github.com/scottbonline/sense
-from sense_energy import Senseable
-
 # Load environment variables for usernames, passwords, & API keys
 # Used to login into Sense API
 # https://pypi.org/project/python-dotenv/
@@ -53,9 +48,6 @@ class Power:
             currentVoltage (Float): Exact input voltage going into a part at any instant in time in units of Volts (V)
             currentAmpDraw (Float): Exact input current going into a part at any instant in time in units of Amps (A)
 
-        Instance Variable(s):
-            senseAPI (Senseable Object): Authenticate and collect realtime data from unoffical sene_energy API
-
         """
         self.id = partId
         self.isSource = isPowerSource
@@ -63,8 +55,6 @@ class Power:
         self.maxWatts = maxWattage
         self.volts = currentVoltage
         self.amps = currentAmpDraw
-
-        self.senseAPI = Senseable()
 
         self.db = Database('Power.db')
 
