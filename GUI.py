@@ -186,7 +186,7 @@ def main():
         sys.stdout.flush()
         sys.exit(1)
     from nicegui import ui
-    ui.run(root=build_page)
+    ui.run(root=build_page, reload=False)
 
 
 if __name__ == "__main__":
