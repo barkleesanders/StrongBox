@@ -72,7 +72,7 @@ class MoonAutoPilot:
         self.referenceSpaceImages = []          # Images of mostly black space with stars, stored in RAM
         self.flameyEndDown = False              # https://xkcd.com/1133 and https://imgs.xkcd.com/comics/up_goer_five.png
 
-        #self.craterDB = db.Database("MoonCraterPositions.db")   # SQLite database to store all live updating crater position
+        self.craterDB = db.Database("MoonCraterPositions.db")    # SQLite database to store all live updating crater position
         self.image_uri = None                   # Filepath for images saved to SSD, set 
         self.video_uri = None                   #TODO
 
