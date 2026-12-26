@@ -240,9 +240,8 @@ class MoonAutoPilot:
             x (interger): Position to
             y (interger): Position to
         """
-        # TODO tempCrater =
-
-        return tempCrater
+        # TODO Build the Crater. It needs a diameter, latitude and longitude, which a grid position alone does not give
+        raise NotImplementedError("store_crater_grid_pattern() is not implemented yet: no Crater was stored")
 
 
     def store_crater_coordinates(self, c: cr.Crater):

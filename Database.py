@@ -60,6 +60,12 @@ class Database:
         """
         try:
             if isOnline:
+                # libsql is only installed on hardware that uses the online database
+                try:
+                    import libsql_experimental as libsql
+                except ImportError as error:
+                    raise RuntimeError("Online database needs the 'libsql_experimental' package, which is not installed") from error
+
                 config = dotenv_values()
                 url = config['STRONG_BOX_GUI_DB_URL']
                 authToken = config['STRONG_BOX_GUI_DB_TOKEN']
@@ -70,7 +76,6 @@ class Database:
                 self.dbOnline = True
 
                 if GC.DEBUG_STATEMENTS_ON: print(f"URL: {url}")
-                if GC.DEBUG_STATEMENTS_ON: print(f"TOKEN: {authToken}")
 
             else:
                 # SBX-002: Warn and recover if database file is missing
@@ -99,7 +104,7 @@ class Database:
                     pass # Do nothing since tables were create at with Database.py object
                 else:
                     # Configure graph database at .db file creation
-                    print(f"The table '{table_name}' does not exist in the database '{db_name}'.")
+                    print(f"The table 'DayGraphTable' does not exist in the database '{filename}'.")
                     self.setup_graph_tables()
 
                 # Commit the five tables to database
@@ -160,8 +165,9 @@ class Database:
             hourOfDayNum (Integer): Each day has 24 hours with 23 different values of 0000 to 2300, in increments of 0100
             dayOfYr (Integer): TODO IS THIS A VALID VARIABLE TO GET FROM DATETIME() STANDARD LIBRARY? TODO
         """
-        self.conn.execute("INSERT INTO DayGraphTable(o2_level, co2_level, watt_hours, hour_of_day_number, day_of_year) VALUES (?, ?, ?, ?, ?)", (o2, co2, wH, hourOfDayNum, dayOfYr))
+        cursor = self.conn.execute("INSERT INTO DayGraphTable(o2_level, co2_level, watt_hours, hour_of_day_number, day_of_year) VALUES (?, ?, ?, ?, ?)", (o2, co2, wH, hourOfDayNum, dayOfYr))
         self.commit_changes()
+        return cursor.lastrowid
 
 
     def insert_week_graph_table(self, o2: int, co2: int, wH: int, weekNum: int):

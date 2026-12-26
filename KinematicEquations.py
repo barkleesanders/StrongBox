@@ -92,7 +92,7 @@ class KinematicEquations:
 
             elif (unknowns[GC.VF] and unknowns[GC.A]) and not (unknowns[GC.VI] or unknowns[GC.DD] or unknowns[GC.T]):
                 if GC.DEBUG_STATEMENTS_ON or LOCAL_DEBUG_STATEMENTS_ON:
-                    print(f"Using {self.eq5} equation since final velocity = {self.vf} & acceleration = {a} are unknown")
+                    print(f"Using {self.eq5} equation since final velocity = {self.vf} & acceleration = {acceleration} are unknown")
                 self.vf = ((2 * deltaDistance) / time) - velocityInitial
 
             elif (unknowns[GC.VI] and unknowns[GC.DD]) and not (unknowns[GC.VF] or unknowns[GC.T] or unknowns[GC.A]):
@@ -105,11 +105,9 @@ class KinematicEquations:
 
 
             # Calculate Delta Distance
-            elif (unknowns[GC.DD]) and not (TODO):
-                dd = GC.TODO
-
-            elif (unknowns[GC.DD] and unknowns[GC.VF]) and not (TODO):
-                dd = GC.TODO
+            elif unknowns[GC.DD] and not unknowns[GC.A]:
+                # TODO Solve for delta distance. Until then self.dd keeps the unknown marker passed in
+                print("WARNING: Solving for delta distance alone is not implemented yet")
 
 
             # Calculate Time
@@ -122,7 +120,7 @@ class KinematicEquations:
             # Calculate Acceleration
             elif unknowns[GC.A] and unknowns[GC.DD]:
                 self.a = (velocityFinal - velocityInitial) / time
-                self.dd = (velocityInitial * time) + (0.5 * acceleration * pow(time, 2))
+                self.dd = (velocityInitial * time) + (0.5 * self.a * pow(time, 2))
 
             else:
                 if GC.DEBUG_STATEMENTS_ON or LOCAL_DEBUG_STATEMENTS_ON:

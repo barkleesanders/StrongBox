@@ -17,6 +17,10 @@ from math import pow, sqrt, pi
 # Import csv file to define power sources and sinks
 import csv
 
+# Parse reading timestamps and report database errors
+from datetime import datetime
+import sqlite3
+
 
 ## 3rd Party Libraries
 # Load environment variables for usernames, passwords, & API keys
@@ -69,6 +73,11 @@ class Power:
     def store_data(self, minWattage: float, measuredPowerDraw: float, maxWattage: float, dateAndTimeStamp: str):
         """ Store the key sensor readings and date / time into a SQlite database file
 
+        The reading is stored in DayGraphTable, in the hour and day of year written in the timestamp
+        (no time zone conversion). measuredPowerDraw is treated as the average power over that hour, so
+        it is numerically equal to the Watt-Hours column. O2 and CO2 are not measured by this class and
+        are stored as NULL. The table has no columns for minWattage or maxWattage.
+
         Arg(s):
             minWattage (Float): Theoretical min power usage, nominally this should be close to 0 Watts
             measuredPowerDraw (Float): Sensor measured power usage (Power = Volts * Amps) in units of Watts
@@ -79,9 +88,16 @@ class Power:
             Integer: -1 if database insert failed; otherwise, a value of 1 or greater is expected (1-based indicies)
 
         """
-        isInsertSuccessful = self.db.insert_day_graph_table(oxygenLevel, carbonDioxideLevel, currentPowerDraw, dateAndTimeStamp)
+        if self.db.conn is None:
+            return -1
 
-        return isInsertSuccessful
+        try:
+            timeStamp = datetime.fromisoformat(dateAndTimeStamp)
+            return self.db.insert_day_graph_table(None, None, measuredPowerDraw,
+                                                  timeStamp.hour * 100, timeStamp.timetuple().tm_yday)
+        except (TypeError, ValueError, sqlite3.Error) as error:
+            print(f"ERROR: Failed to store power data: {error}")
+            return -1
 
 
     def load_csv(filepath: str) -> list:
