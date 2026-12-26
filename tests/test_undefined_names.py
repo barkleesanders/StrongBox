@@ -95,6 +95,7 @@ def test_kinematics_solves_acceleration_and_distance():
     assert (result.a, result.dd) == (2.0, 25.0)
 
 
-def test_crater_grid_pattern_fails_loudly():
+def test_crater_grid_pattern_fails_loudly(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)  # MoonAutoPilot creates MoonCraterPositions.db in the working directory
     with pytest.raises(NotImplementedError):
         MoonAutoPilot("fixture").store_crater_grid_pattern(1, 2)

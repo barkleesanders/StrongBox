@@ -298,7 +298,7 @@ class Database:
         Args:
             debugText (str): "ERROR: " or "WARNING:" + text message to log
         """
-        self.cursor.execute("INSERT INTO DebugLoggingTable (logMessage) VALUES (?)", (debugText,))
+        self.cursor.execute("INSERT INTO DebugLoggingTable (log_message) VALUES (?)", (debugText,))
         self.commit_changes()
 
 
