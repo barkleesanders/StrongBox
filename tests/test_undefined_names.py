@@ -1,4 +1,5 @@
 """Exercise the code paths that used to hit undefined names (ruff F821). No hardware needed."""
+import importlib
 import sys
 import types
 
@@ -6,7 +7,6 @@ import pytest
 
 import Database as database_module
 import GlobalConstants as GC
-import MainApp
 from Crater import Crater
 from Database import Database
 from KinematicEquations import KinematicEquations
@@ -14,9 +14,15 @@ from MoonAutoPilot import MoonAutoPilot
 from Power import Power
 
 
-def test_sense_update_without_client_skips_and_warns(capsys):
-    assert MainApp.sense is None
-    MainApp.sense_updating(None, "PROD")
+def test_sense_update_without_client_skips_and_warns(monkeypatch, capsys):
+    # MainApp reads this at import time and GlobalConstants.py does not define it, so the value is test-only
+    monkeypatch.setattr(GC, "RADIO_BUTTON_VALUES", ["WEEK VIEW", "MONTH VIEW"], raising=False)
+    monkeypatch.delitem(sys.modules, "MainApp", raising=False)
+    main_app = importlib.import_module("MainApp")
+    monkeypatch.delitem(sys.modules, "MainApp")
+
+    assert main_app.sense is None
+    main_app.sense_updating(None, "PROD")
     assert "PROD update skipped" in capsys.readouterr().out
 
 
