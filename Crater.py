@@ -56,13 +56,13 @@ class Crater:
             return
 
         # Check that latitude & longitude input parameters are valid East/West and North/South values
-        if 180 >= location[2] and locatiom[2] >= -180:
+        if 180 >= location[2] and location[2] >= -180:
             self.longitude = location[2]                 # Units are decimal arc degrees
         else:
             if GC.DEBUG_STATEMENTS_ON: print("TODO")
             return
 
-        if 90 >= location[3] and locatiom[3] >= -90:
+        if 90 >= location[3] and location[3] >= -90:
             self.latitude = location[3]                 # Units are decimal arc degrees
         else:
             if GC.DEBUG_STATEMENTS_ON: print("TODO")
@@ -109,6 +109,6 @@ class Crater:
 
         """
         x = self.xCoordinate
-        y = self.xyCoordinate
+        y = self.yCoordinate
 
         return (x, y)

@@ -42,7 +42,7 @@ from Database import Database                           # Store non-Personally I
 import UserInterface                                    # Update the bar graph UI
 
 ## Global Variables
-#TODO sense = Senseable()                         # Object to authenticate and collect realtime trends
+sense = None                                # TODO Sense client. None because the sense_energy package was removed, so no live readings
 instantPower = 0                            # Instant power (in Watts) being measured by the Sense device
 dailyEnergyUsage = 0                        # Total energy (in kWh) measured by the Sense device so far (12:01 am to function call time)
 currentGuiState = 0                         # State Machine number for the current GUI layout
@@ -137,6 +137,10 @@ def sense_updating(db: Database, mode: str):
     global instantPower
     global dailyEnergyUsage
 
+    if sense is None:
+        print(f"WARNING: {mode} update skipped, no Sense energy monitor client is configured")
+        return
+
     sense.update_realtime()
     sense.update_trend_data()
     instantPower = sense.active_power
@@ -191,14 +195,17 @@ if __name__ in {"__main__", "__mp_main__"}:
         quit()
     db = Database()
 
-    config = dotenv_values()
-    username = config['SENSE_USERNAME']
-    password = config['SENSE_PASSWORD']
-    sense.authenticate(username, password)
+    if sense is None:
+        print("WARNING: No Sense energy monitor client is configured, so live energy readings are disabled")
+    else:
+        config = dotenv_values()
+        username = config['SENSE_USERNAME']
+        password = config['SENSE_PASSWORD']
+        sense.authenticate(username, password)
 
-    if GC.DEBUG_STATEMENTS_ON:
-        ui.timer(60, lambda: sense_updating(db, 'DEV'))           # Call every 60 seconds to speed up testing
-    ui.timer(GC.SENSE_UPDATE_TIME, lambda: sense_updating(db, 'PROD'))                   # Limit to once every 20 mins to not hit API limits
+        if GC.DEBUG_STATEMENTS_ON:
+            ui.timer(60, lambda: sense_updating(db, 'DEV'))           # Call every 60 seconds to speed up testing
+        ui.timer(GC.SENSE_UPDATE_TIME, lambda: sense_updating(db, 'PROD'))                   # Limit to once every 20 mins to not hit API limits
 
     logo = ui.image('static/images/DollarGeneralEnergyLogo.png').classes('w-96 m-auto')
 
